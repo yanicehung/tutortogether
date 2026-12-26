@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TutorTogether: tutoring value tracker</title>
+<meta name="claude:search" content="A family finance calculator for private tutoring. Enter fees, income and learning scores to see yearly spend, share of income, progress against a target and a suggested next step. A simple blue dashboard prototype.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#f3f6fb;--card:#fff;--ink:#14213d;--blue:#1d4298;--line:#d5deee}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1424;--card:#18213a;--ink:#eaf0ff;--blue:#8fb0ff;--line:#2c3858}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1424;--card:#18213a;--ink:#eaf0ff;--blue:#8fb0ff;--line:#2c3858}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:20px}h1,h2{color:var(--blue);margin:.2em 0 .5em}h2{font-size:1.1rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+input,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+b.n{display:block;font-size:1.6rem;color:var(--blue)}progress{width:100%;accent-color:var(--blue)}
+</style></head><body><main>
+<h1>TutorTogether</h1><p>See what your tutoring money is buying, before exam results arrive. Sample data: change any number.</p>
+<section><h2>1. Family budget (HK$)</h2><div class="g">
+<label>Monthly tutoring fee<input id="fee" type="number" min="0" value="5000"></label>
+<label>Lessons per month<input id="les" type="number" min="1" value="8"></label>
+<label>Monthly household income<input id="inc" type="number" min="1" value="40000"></label>
+<label>Lessons attended this month<input id="att" type="number" min="0" value="7"></label></div></section>
+<section><h2>2. Learning progress (scores out of 100)</h2><div class="g">
+<label>Starting score<input id="s0" type="number" min="0" max="100" value="52"></label>
+<label>Score now<input id="s1" type="number" min="0" max="100" value="61"></label>
+<label>Target score<input id="st" type="number" min="0" max="100" value="75"></label>
+<label>Months so far<input id="m" type="number" min="1" value="3"></label>
+<label>Months planned<input id="mt" type="number" min="1" value="8"></label></div>
+<p><label>Tutor’s note<textarea id="note" rows="2">Fractions are now secure. Word problems need more practice.</textarea></label></p></section>
+<section aria-live="polite"><h2>3. Value report</h2><div class="g">
+<div>Yearly spend<b class="n" id="yr"></b></div><div>Share of income<b class="n" id="sh"></b></div>
+<div>Cost per attended lesson<b class="n" id="cl"></b></div><div>Spent so far<b class="n" id="sp"></b></div></div>
+<p id="pt"></p><progress id="bar" max="1"></progress><h2 id="v"></h2><p id="why"></p>
+<small>A rule-based guide, not financial advice or a judgement of the tutor. Scores are only one sign of learning, and tests differ in difficulty.</small></section>
+</main><script>
+const ids=['fee','les','inc','att','s0','s1','st','m','mt','note'],$=i=>document.getElementById(i),hk=x=>'HK$'+Math.round(x).toLocaleString('en-HK');
+try{const d=JSON.parse(localStorage.getItem('tt')||'{}');ids.forEach(i=>{if(i in d)$(i).value=d[i]})}catch(e){}
+function run(){
+const [fee,les,inc,att,s0,s1,st,m,mt]=ids.slice(0,9).map(i=>Math.max(0,+$(i).value||0));
+$('yr').textContent=hk(fee*12);$('sh').textContent=inc?(fee/inc*100).toFixed(1)+'%':'–';
+$('cl').textContent=att?hk(fee/att):'–';$('sp').textContent=hk(fee*m);
+const ok=st>s0&&mt>0,done=ok?(s1-s0)/(st-s0):0,due=ok?Math.min(m/mt,1):0;
+$('bar').value=Math.max(0,Math.min(done,1));
+$('pt').textContent=ok?`${s1-s0} points gained. ${Math.round(done*100)}% of the way to target, ${Math.round(due*100)}% of the time used.`:'Set a target above the starting score.';
+let v='',w='';
+if(ok){if(att<les*.75){v='Check attendance first';w='Under 75% of lessons were attended, so it is too early to judge value.'}
+else if(done>=due*.9){v='On track: keep the plan';w='Progress is keeping pace. Review again next month.'}
+else if(done>=due*.5){v='Behind pace: talk to the tutor';w='Agree on one or two specific skills to target, then review in four weeks.'}
+else{v='Well behind: review before paying more';w='Ask whether the goal, method or number of lessons should change.'}}
+$('v').textContent=v;$('why').textContent=w;
+try{localStorage.setItem('tt',JSON.stringify(Object.fromEntries(ids.map(i=>[i,$(i).value]))))}catch(e){}}
+addEventListener('input',run);run();
+</script></body></html>
